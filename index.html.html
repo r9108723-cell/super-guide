@@ -1,0 +1,741 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيف تسلا النهائي | طاقة الكون</title>
+    <style>
+        :root {
+            --paper: #f4f1ea; 
+            --blueprint: #1a3a5f; 
+            --ink: #2c3e50;
+            --gold: #b8860b;
+            --danger: #800000;
+            --electric: #00d4ff;
+            --transition: 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        body.high-voltage {
+            --paper: #0a192f;
+            --ink: #e6f1ff;
+            background-image: radial-gradient(circle at 50% 50%, #112240 0%, #0a192f 100%);
+        }
+
+        body {
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Times New Roman', Times, serif;
+            margin: 0;
+            overflow-x: hidden;
+            background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            line-height: 1.8;
+            cursor: crosshair;
+            scroll-behavior: smooth;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        @keyframes lightning {
+            0%, 95%, 100% { opacity: 0; }
+            96% { opacity: 0.2; background: white; }
+            98% { opacity: 0.4; background: var(--electric); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(0, 212, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+        }
+
+        #access-overlay {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; justify-content: center; align-items: center; color: white;
+            transition: 1.5s ease-in-out;
+        }
+        .lock-box { 
+            text-align: center; padding: 60px; border: 1px solid var(--electric); 
+            background: rgba(0,20,40,0.9); border-radius: 5px; 
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.2);
+        }
+        .lock-input { 
+            background: transparent; border: none; border-bottom: 2px solid var(--electric); 
+            color: var(--electric); font-size: 4rem; text-align: center; width: 220px; 
+            outline: none; letter-spacing: 20px; font-family: monospace;
+        }
+        
+        #main-wrapper { filter: blur(35px) grayscale(100%); transition: 2.5s; pointer-events: none; }
+        body.unlocked #main-wrapper { filter: blur(0) grayscale(0); pointer-events: auto; }
+
+        nav { 
+            background: rgba(26, 58, 95, 0.95); padding: 15px; position: sticky; top: 0; 
+            z-index: 5000; display: flex; justify-content: center; gap: 30px; 
+            border-bottom: 3px solid var(--gold);
+        }
+        nav a { color: white; text-decoration: none; font-weight: bold; transition: 0.3s; font-family: sans-serif; font-size: 0.9rem;}
+        nav a:hover { color: var(--electric); text-shadow: 0 0 10px var(--electric); }
+
+        header {
+            background-color: var(--blueprint);
+            background-image: linear-gradient(rgba(26, 58, 95, 0.8), rgba(26, 58, 95, 0.8)), 
+                            url('https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcRlaYD_IV60Tce81mrXVAClonV5wGyGXjBdyPArGFZuoOI8n4TdZwB_BPrdx0mJ_mBaFO58uqHqFAOpEdE');
+            background-size: cover; background-position: center; color: white; padding: 120px 20px; text-align: center;
+            border-bottom: 8px double var(--gold); position: relative;
+        }
+        header::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: lightning 6s infinite; pointer-events: none; }
+        header h1 { font-size: 4.5rem; margin: 0; letter-spacing: 8px; text-transform: uppercase; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+
+        .container { 
+            width: 90%; max-width: 1100px; margin: 50px auto; border: 2px solid var(--ink);
+            padding: 40px; background: rgba(255, 255, 255, 0.7); position: relative;
+            box-shadow: 15px 15px 0px rgba(0,0,0,0.1); transition: var(--transition);
+        }
+        body.high-voltage .container { background: rgba(17, 34, 64, 0.9); border-color: var(--electric); box-shadow: 0 0 30px var(--electric); }
+
+        .section { margin-bottom: 100px; opacity: 0; transform: translateY(40px); transition: 1.2s; }
+        .section.visible { opacity: 1; transform: translateY(0); }
+
+        .spark { position: fixed; width: 2px; height: 15px; background: var(--electric); pointer-events: none; z-index: 9999; filter: blur(1px); }
+
+        .stamp { 
+            position: absolute; top: 20px; left: 40px; border: 3px solid var(--danger); 
+            color: var(--danger); padding: 8px 15px; transform: rotate(-15deg); 
+            font-weight: bold; font-size: 1.1rem; opacity: 0.4; z-index: 10;
+        }
+
+        h2 { border-bottom: 2px solid var(--blueprint); display: inline-block; color: var(--blueprint); padding-bottom: 5px; margin-bottom: 30px; font-size: 2rem; }
+        body.high-voltage h2 { color: var(--electric); border-color: var(--electric); }
+
+        .info-box {
+            background: rgba(240, 247, 255, 0.8); padding: 25px; border-right: 5px solid var(--blueprint); 
+            margin: 20px 0; font-family: sans-serif;
+        }
+        body.high-voltage .info-box { background: rgba(0, 212, 255, 0.1); border-right-color: var(--electric); color: #fff; }
+
+        .code-369-box { 
+            background: #000; color: #fff; padding: 50px; border-radius: 4px; 
+            margin: 40px 0; border: 1px solid var(--gold); text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .number-glow { 
+            color: var(--electric); font-size: 5rem; font-weight: bold; 
+            text-shadow: 0 0 30px var(--electric); display: inline-block; margin: 0 30px; 
+            animation: float 3s infinite ease-in-out;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .secret-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-top: 30px; }
+        .file-card { background: #fff; padding: 25px; border-right: 5px solid var(--danger); box-shadow: 5px 5px 15px rgba(0,0,0,0.05); transition: 0.3s; }
+        body.high-voltage .file-card { background: #112240; color: white; border-color: var(--electric); }
+        .file-card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .file-card h3 { color: var(--gold); margin-top: 0; }
+
+        .voltage-btn { 
+            position: fixed; bottom: 30px; left: 30px; z-index: 6000; padding: 15px 25px; 
+            background: var(--gold); color: white; border: none; border-radius: 50px; 
+            cursor: pointer; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none; transition: 0.3s; font-family: sans-serif;
+        }
+        body.unlocked .voltage-btn { display: block; }
+        .voltage-btn:hover { transform: scale(1.1); background: var(--electric); }
+
+        details { margin-top: 10px; border: 1px solid var(--blueprint); background: #fff; }
+        body.high-voltage details { background: #112240; border-color: var(--electric); }
+        summary { padding: 12px; background: var(--blueprint); color: white; cursor: pointer; font-weight: bold; }
+        body.high-voltage summary { background: var(--electric); color: #000; }
+
+        #energy-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+
+        .conclusion {
+            border-top: 4px solid var(--gold); padding: 30px; background: rgba(26, 58, 95, 0.05);
+            margin-top: 50px; font-style: italic;
+        }
+
+        footer { text-align: center; padding: 60px; background: #0a192f; color: white; clip-path: polygon(0 15%, 100% 0, 100% 100%, 0% 100%); }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.5rem; }
+            .container { width: 95%; padding: 20px; }
+            .number-glow { font-size: 3rem; margin: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="energy-bg"></canvas>
+<div id="access-overlay">
+    <div class="lock-box">
+        <h2 style="color: var(--electric); margin-bottom: 20px; border:none;">SYSTEM LOCKED🔐</h2>
+        <input type="password" maxlength="3" class="lock-input" id="passCode" placeholder="***" autofocus="">
+        <p style="margin-top: 25px; font-family: monospace; color: #888;">أدخل التردد الكوني (369) للوصول إلى الأرشيف السري</p>
+    </div>
+</div>
+<button class="voltage-btn" onclick="document.body.classList.toggle('high-voltage')">⚡ تفعيل الجهد العالي</button>
+<div id="main-wrapper">
+    <nav>
+        <a href="#bio">السيرة</a>
+        <a href="#lghz-369">شيفرة 369</a>
+        <a href="#secrets">المشاريع السرية</a>
+        <a href="#video">الوثائقي</a>
+        <a href="#faq">بنك المعلومات</a>
+        <a href="#contact" id="nav-contact-link">اتصل بنا</a>
+    </nav>
+
+    <div id="contact-panel" class="contact-panel" aria-hidden="true">
+        <div class="contact-panel-inner">
+            <button id="contact-close" class="contact-close" aria-label="إغلاق">✕</button>
+            <h2 style="margin-top:0;">تواصل معنا</h2>
+            <p>هل لديك مخطوطات أو ملاحظات أو اقتراحات؟ أرسل لنا رسالة وسنعاود التواصل.</p>
+
+            <form id="contactForm" aria-label="نموذج التواصل">
+                <div>
+                    <label for="c-name">الاسم</label>
+                    <input id="c-name" name="name" type="text" placeholder="اسمك" required>
+                </div>
+                <div>
+                    <label for="c-email">البريد الإلكتروني</label>
+                    <input id="c-email" name="email" type="email" placeholder="example@mail.com" required>
+                </div>
+                <div>
+                    <label for="c-message">الرسالة</label>
+                    <textarea id="c-message" name="message" rows="6" placeholder="اكتب رسالتك هنا" required></textarea>
+                </div>
+                <div style="margin-top:10px;">
+                    <button type="submit" class="send-btn">إرسال الرسالة</button>
+                    <span id="contact-msg" aria-live="polite" style="display:inline-block;margin-left:12px;color:var(--blueprint)"></span>
+                </div>
+            </form>
+        </div>
+
+        <style>
+            .contact-panel { position: fixed; left: 0; right: 0; top: 65px; z-index: 7000; transform: translateY(-120%); transition: transform 0.45s cubic-bezier(.2,.9,.3,1); }
+            .contact-panel[aria-hidden="false"] { transform: translateY(0); }
+            .contact-panel::before { content: ""; position: fixed; inset: 65px 0 0 0; background: rgba(10,25,47,0.85); backdrop-filter: blur(2px); }
+            .contact-panel-inner { position: relative; margin: 0 auto; max-width: 900px; background: rgba(255,255,255,0.95); padding: 28px; border-radius: 6px; box-shadow: 0 30px 60px rgba(0,0,0,0.4); }
+            .contact-close { position: absolute; top: 12px; left: 12px; background: transparent; border: none; font-size: 1.2rem; cursor: pointer; }
+            .contact-panel .send-btn { background: var(--blueprint); color: #fff; padding: 12px 18px; border: none; border-radius: 6px; cursor: pointer; }
+            .contact-panel label { display:block; font-weight: bold; margin-bottom:6px; color:var(--blueprint);} 
+            .contact-panel input, .contact-panel textarea { width:100%; padding:10px; margin-bottom:8px; border-radius:6px; border:1px solid #ccc; }
+            @media (max-width:768px){ .contact-panel-inner{ margin: 10px; } }
+        </style>
+    </div>
+
+    <header>
+        <h1>The Tesla Archives</h1>
+        <p>السجلات الهندسية وطاقة الكون (1856 - 2026)</p>
+    </header>
+
+   
+    <div class="container">
+        <div class="stamp">CLASSIFIED / سري للغاية</div>
+
+        <section class="section" id="bio">
+            <h2>01. طفل النور والعاصفة</h2>
+            <div style="display: flex; gap: 30px; flex-wrap: wrap; align-items: center;">
+                <div style="flex: 2; min-width: 300px;">
+                    <p>وُلد <b>نيكولا تسلا</b> وسط صواعق البرق في كرواتيا عام 1856. قيل عنه "طفل الظلام"، فردت أمه "بل سيكون طفل النور". لم يكن مجرد مخترع، بل كان مستبصراً يمتلك قدرة غريبة على بناء الاختراعات وتجربتها في عقله بكامل تفاصيلها قبل لمس أي أداة.</p>
+                    <p>خاض "حرب التيارات" ضد إديسون، وأثبت أن التيار المتردد (AC) هو الشريان الحقيقي للحضارة الحديثة.</p>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe12TxKg5avAnyNf0jNp6tVxps0Iul3N2dRQ&s" style="border: 10px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 250px;" alt="Tesla Portrait">
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="lghz-369">
+            <h1>02. النظام الرياضي الكوني (9, 6, 3)</h1>
+            <p>"إذا كنت تعرف عظمة الأرقام6,9 ,3، فسيكون لديك مفتاح الكون". آمن تسلا أن هذه الأرقام هي لغة الخلق والترددات التي تحكم الوجود.</p>
+            <div class="code-369-box">
+                <span class="number-glow">9</span>
+                <span class="number-glow">6</span>
+                <span class="number-glow">3</span>
+                <p style="margin-top:30px; font-style:italic; color: var(--gold);">الطاقة، التردد، الاهتزاز - مفاتيح الفهم الكوني</p>
+            </div>
+        </section>
+
+        <section class="section" id="secrets">
+            <h2>03. ملفات المشاريع المحظورة</h2>
+            <div class="info-box">
+                <h4 style="margin-top: 0;">💡 برج واردنكليف (الحلم الضائع):</h4>
+                <p>مشروع البث اللاسلكي العالمي (لونغ آيلاند 1901). هدف تسلا لنقل الطاقة والبيانات مجاناً عبر الأيونوسفير. "الطاقة موجودة في الغلاف الجوي ويمكن استخراجها، لكن لا يمكن وضع عداد عليها لبيعها".</p>
+            </div>
+
+            <div class="secret-files">
+                <div class="file-card">
+                    <h3>أشعة الموت (Teleforce)</h3>
+                    <p>سلاح جزيئي يرسل حزم طاقة عبر الهواء، صممه تسلا ليكون وسيلة لإنهاء الحروب عبر حماية الحدود تماماً وصعوبة اختراقها.</p>
+                </div>
+                <div class="file-card" style="border-right-color: var(--electric);">
+                    <h3>الطاقة الحرة (Free Energy)</h3>
+                    <p>محرك يستمد طاقته من "الأثير" أو طاقة نقطة الصفر، مما يجعل الاعتماد على الوقود الأحفوري والبطاريات شيئاً من الماضي.</p>
+                </div>
+                <div class="file-card" style="border-right-color: var(--gold);">
+                    <h3>الرنين الأرضي</h3>
+                    <p>استخدام باطن الأرض كواسل لنقل الطاقة بترددات منخفضة، وهو ما حاول تطبيقه في تجاربه بكولورادو سبرينغز.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="video">
+            <h2>04. الأرشيف المرئي</h2>
+            <p>مقطع يستعرض الصراعات التي واجهها تسلا وكيف تم تهميش دوره التاريخي:</p>
+            <div style="border: 10px solid var(--blueprint); background:#000; line-height: 0; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
+                <iframe width="100%" height="500" src="https://www.youtube.com/embed/q75Puy0mL8s" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <section class="section" id="faq">
+            <h2>05. بنك المعلومات (الأسئلة الشائعة)</h2>
+            <details>
+                <summary>لغز الصناديق الثمانين: لماذا تحفظت المخابرات على إرثه؟</summary>
+                <p style="padding: 15px;">فور إعلان وفاة تسلا في الغرفة 3327، داهم 'مكتب ممتلكات الأجانب' مكانه وصادر كافة مخططاته. التقارير تشير إلى أن السلطات الأمريكية اعتبرت أبحاثه حول 'شعاع الموت' وتقنيات تذبذب القشرة الأرضية خطراً داهماً على الأمن القومي، ولا تزال أجزاء من هذه الأوراق مصنفة كأسرار عسكرية حتى يومنا هذا.".</p>
+            </details>
+            <details>
+                <summary>مشروع واردنكليف: هل كان العالم على وشك الحصول على طاقة مجانية؟</summary>
+                <p style="padding: 15px;">لو اكتمل حلم تسلا في لونغ آيلاند، لربما نعم العالم اليوم بطاقة لاسلكية مجانية عابرة للقارات منذ عام 1905. المشروع لم يفشل تقنياً، بل تم إيقافه بقرار مالي وسياسي من الممولين الذين أدركوا أن 'الطاقة المجانية' تعني انهيار إمبراطوريات النفط والنحاس في ذلك الوقت."</p>
+            </details>
+            <details>
+                <summary>قضية ماركوني ضد تسلا: من هو الأب الشرعي للراديو؟</summary>
+                <p style="padding: 15px;">رغم الشهرة التي نالها ماركوني، إلا أن المحكمة العليا الأمريكية حسمت الجدل عام 1943. الوثائق القانونية أكدت أن ماركوني اعتمد كلياً على 17 براءة اختراع مملوكة لتسلا. الحقيقة هي أن تسلا هو المخترع الحقيقي للاتصالات اللاسلكية، بينما كان ماركوني مجرد مسوق بارع لاستخدامات تقنياته."</p>
+            </details>
+        </section>
+
+        <div class="section conclusion">
+            <h2> إرث لا ينطفئ</h2>
+            <p>
+                رحل تسلا وحيداً في غرفة فندق، لكنه ترك عالماً يضيء بفضله. من هاتفك اللاسلكي إلى المحركات التي تدير المصانع؛ كل شيء يحمل بصمته.
+            </p>
+            <div style="text-align: center; margin-top: 20px; font-weight: bold; color: var(--blueprint);">
+                    "الحاضر لهم، ولكن المستقبل الذي عملتُ من أجله.. هو لي." <br> 
+                    <small>— نيكولا تسلا</small>
+                </div>
+            </div>
+
+            ...existing code...
+
+        </div>
+        <section class="section" id="photo-archives">
+    <h2>01. السجلات الفوتوغرافية والمخططات (مؤرشفة)</h2>
+    <p>لقد تم استرجاع هذه الوثائق من أرشيف متحف تسلا ومكتب براءات الاختراع:</p>
+    
+    <div class="image-gallery">
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: 44A-NY</div>
+            <img src="https://tesla-museum.org/wp-content/uploads/2023/04/photos.jpg" alt="أرشيف صور تسلا">
+            <div class="image-caption">
+                <strong>المراسلات الشخصية</strong>
+                <p>سجلات فوتوغرافية ومخطوطات مكتوبة بخط اليد.</p>
+                <a href="https://tesla-museum.org/wp-content/uploads/2023/04/photos.jpg" download class="download-btn">📥 تحميل الوثيقة (JPG)</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: 88C-LAB</div>
+            <img src="https://tesla-museum.org/wp-content/uploads/2023/04/photo-material.jpg" alt="مواد أرشيفية">
+            <div class="image-caption">
+                <strong>أرشيف المختبر</strong>
+                <p>مواد بصرية توثق تجارب انتقال الطاقة اللاسلكية.</p>
+                <a href="https://tesla-museum.org/wp-content/uploads/2023/04/photo-material.jpg" download class="download-btn">📥 تحميل الملف (JPG)</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">PATENT: 1889</div>
+            <img src="https://render.fineartamerica.com/images/rendered/default/print/6/8/break/images-medium-5/nikola-tesla-patent-drawing-from-1889-vintage-aged-pixel.jpg" alt="مخطط براءة اختراع 1889">
+            <div class="image-caption">
+                <strong>مخطط المحرك التحريضي</strong>
+                <p>الرسم الهندسي الأصلي الحاصل على براءة اختراع عام 1889.</p>
+                <a href="https://render.fineartamerica.com/images/rendered/default/print/6/8/break/images-medium-5/nikola-tesla-patent-drawing-from-1889-vintage-aged-pixel.jpg" download class="download-btn">📥 تحميل المخطط (High-Res)</a>
+            </div>
+        </div>
+    </div>
+       
+
+</section>
+<style>
+    .image-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+    
+    .gallery-item {
+        position: relative;
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: 0.5s;
+    }
+
+    body.high-voltage .gallery-item {
+        background: #1a2a44;
+        border-color: var(--electric);
+    }
+
+    .archive-tag {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--danger);
+        color: white;
+        padding: 5px 12px;
+        font-family: monospace;
+        font-size: 0.7rem;
+        z-index: 5;
+        transform: rotate(5deg);
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        filter: sepia(40%) grayscale(20%);
+        transition: 0.5s;
+    }
+
+    .gallery-item:hover img {
+        filter: sepia(0%) grayscale(0%);
+    }
+
+    .image-caption {
+        padding: 15px 5px;
+        text-align: center;
+    }
+
+    .download-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 8px 20px;
+        background: var(--blueprint);
+        color: white !important;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: bold;
+        border-radius: 3px;
+        transition: 0.3s;
+        border: 1px solid transparent;
+    }
+
+    .download-btn:hover {
+        background: var(--gold);
+        transform: translateY(-2px);
+    }
+
+    body.high-voltage .download-btn {
+        background: transparent;
+        border: 1px solid var(--electric);
+        color: var(--electric) !important;
+    }
+</style>
+    </div>
+</section>
+<style>
+    .image-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+    
+    .gallery-item {
+        position: relative;
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: transform 0.4s ease;
+    }
+
+    body.high-voltage .gallery-item {
+        background: #112240;
+        border-color: var(--electric);
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+    }
+
+    .archive-tag {
+        position: absolute;
+        top: 20px;
+        left: 20px; 
+        background: var(--danger);
+        color: white;
+        padding: 4px 10px;
+        font-family: monospace;
+        font-size: 0.7rem;
+        z-index: 5;
+        transform: rotate(-5deg);
+        opacity: 0.8;
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        filter: sepia(30%);
+        transition: 0.4s;
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-5px);
+    }
+
+    .gallery-item:hover img {
+        filter: sepia(0%);
+    }
+
+    .image-caption {
+        padding: 15px 5px;
+        text-align: center;
+    }
+
+    .download-btn {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 25px;
+        background: var(--blueprint);
+        color: white !important;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .download-btn:hover {
+        background: var(--gold);
+    }
+
+    body.high-voltage .download-btn {
+        background: transparent;
+        border: 1px solid var(--electric);
+        color: var(--electric) !important;
+    }
+</style>
+<section class="section" id="photo-archives">
+    <h2>02. السجلات الفوتوغرافية والمبتكرات</h2>
+    <p>تم استرجاع 8 وثائق فريدة من الأرشيف؛ يرجى التعامل مع المخططات بحذر:</p>
+    
+    <div class="image-gallery">
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: ENERGY-01</div>
+            <img src="https://nok6a.net/wp-content/uploads/2021/12/image-1.jpg" alt="تسلا والبرق">
+            <div class="image-caption">
+                <strong>تجارب الطاقة العالية</strong>
+                <a href="https://nok6a.net/wp-content/uploads/2021/12/image-1.jpg" download class="download-btn">📥 تحميل الوثيقة</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: PORTRAIT-01</div>
+            <img src="https://miro.medium.com/v2/resize:fit:700/1*JlWJ29frRZnQSV5SjgiWsw.jpeg" alt="بورتريه تسلا">
+            <div class="image-caption">
+                <strong>صورة المخترع الرسمية</strong>
+                <a href="https://miro.medium.com/v2/resize:fit:700/1*JlWJ29frRZnQSV5SjgiWsw.jpeg" download class="download-btn">📥 تحميل الصورة</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: REMOTE-01</div>
+            <img src="https://hicoop.b-cdn.net/wp-content/uploads/2023/03/nikola-teslas-radio-remote-control.jpg" alt="القارب اللاسلكي">
+            <div class="image-caption">
+                <strong>القارب اللاسلكي (1898)</strong>
+                <a href="https://hicoop.b-cdn.net/wp-content/uploads/2023/03/nikola-teslas-radio-remote-control.jpg" download class="download-btn">📥 تحميل المخطط</a>
+            </div>
+        </div>
+        <div class="gallery-item">
+            <div class="archive-tag">BOOK: RESEARCH-7</div>
+            <img src="https://c8.alamy.com/comp/2CGGN2C/the-inventions-researches-and-writing-of-nikola-tesla-with-special-reference-to-his-work-in-polyphase-currents-and-high-potential-lighting-ternator-the-disc-is-set-in-rotiition-hut-it-is-not-this-expim-iineutnow-well-known-which-1-desire-to-ertorni-nnliiil-1-wish-to-lu-inventions-of-ntkola-tesla-sliow-vdii-igt-rlimt-this-inoroi-rotates-witli-om-szyaconiieetioii-hv-tweeu-it-iiiid-ila-ijonenitor-that-is-to-gtav-oiu-tii-iuinal-of-thrmotor-is-connected-to-one-terminal-of-the-ro-dnce-rotation-it-is-oenerallv-hut-not-ahsolutely-necessarv-toconnect-the-free-end-ltf-th-2CGGN2C.jpg" alt="أبحاث تسلا">
+            <div class="image-caption">
+                <strong>كتاب أبحاث واختراعات تسلا</strong>
+                <a href="https://c8.alamy.com/comp/2CGGN2C/the-inventions-researches-and-writing-of-nikola-tesla-with-special-reference-to-his-work-in-polyphase-currents-and-high-potential-lighting-ternator-the-disc-is-set-in-rotiition-hut-it-is-not-this-expim-iineutnow-well-known-which-1-desire-to-ertorni-nnliiil-1-wish-to-lu-inventions-of-ntkola-tesla-sliow-vdii-igt-rlimt-this-inoroi-rotates-witli-om-szyaconiieetioii-hv-tweeu-it-iiiid-ila-ijonenitor-that-is-to-gtav-oiu-tii-iuinal-of-thrmotor-is-connected-to-one-terminal-of-the-ro-dnce-rotation-it-is-oenerallv-hut-not-ahsolutely-necessarv-toconnect-the-free-end-ltf-th-2CGGN2C.jpg" download class="download-btn">📥 تحميل الصفحة (JPG)</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">DOC: PATENT-1889</div>
+            <img src="https://render.fineartamerica.com/images/rendered/default/print/6/8/break/images-medium-5/nikola-tesla-patent-drawing-from-1889-vintage-aged-pixel.jpg" alt="مخطط 1889">
+            <div class="image-caption">
+                <strong>مخطط المحرك التحريضي</strong>
+                <a href="https://render.fineartamerica.com/images/rendered/default/print/6/8/break/images-medium-5/nikola-tesla-patent-drawing-from-1889-vintage-aged-pixel.jpg" download class="download-btn">📥 تحميل المخطط</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">DOC: ARCHIVE-74</div>
+            <img src="https://image.invaluable.com/housePhotos/gibsonsauctions/74/704574/H21402-L260236457.JPG" alt="وثائق مزاد">
+            <div class="image-caption">
+                <strong>سجلات براءات الاختراع</strong>
+                <a href="https://image.invaluable.com/housePhotos/gibsonsauctions/74/704574/H21402-L260236457.JPG" download class="download-btn">📥 تحميل السجل</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: MUSEUM-A</div>
+            <img src="https://tesla-museum.org/wp-content/uploads/2023/04/photos.jpg" alt="مراسلات المتحف">
+            <div class="image-caption">
+                <strong>المراسلات والمخطوطات</strong>
+                <a href="https://tesla-museum.org/wp-content/uploads/2023/04/photos.jpg" download class="download-btn">📥 تحميل الملف</a>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="archive-tag">FILE: MUSEUM-B</div>
+            <img src="https://tesla-museum.org/wp-content/uploads/2023/04/photo-material.jpg" alt="مواد فوتوغرافية">
+            <div class="image-caption">
+                <strong>سجلات المعمل البصرية</strong>
+                <a href="https://tesla-museum.org/wp-content/uploads/2023/04/photo-material.jpg" download class="download-btn">📥 تحميل الصور</a>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+    <footer>
+        <p>© 2026 أرشيف نيكولا تسلا الرقمي - النسخة الموثقة</p>
+        <p><small>"العلم هو مجرد محاولة لترجمة الطبيعة إلى لغة مفهومة" | الحقول الكهرومغناطيسية نشطة الآن</small></p>
+    </footer>
+</div>
+<script>
+    const passInput = document.getElementById('passCode');
+    const overlay = document.getElementById('access-overlay');
+    passInput.addEventListener('input', (e) => {
+        if(e.target.value === '369') {
+            overlay.style.background = 'var(--electric)';
+            overlay.innerHTML = '<h1 style="font-size:3rem; text-shadow: 0 0 20px white; color:#000;">ACCESS GRANTED🔓</h1>';
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                overlay.style.transform = 'scale(1.5)';
+                document.body.classList.add('unlocked');
+                setTimeout(() => overlay.style.display = 'none', 1500);
+            }, 800);
+        }
+    });
+    const canvas = document.getElementById('energy-bg');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function initCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 1.5;
+            this.speedX = Math.random() * 0.8 - 0.4;
+            this.speedY = Math.random() * 0.8 - 0.4;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x > canvas.width) this.x = 0;
+            if (this.x < 0) this.x = canvas.width;
+            if (this.y > canvas.height) this.y = 0;
+            if (this.y < 0) this.y = canvas.height;
+        }
+        draw() {
+            ctx.fillStyle = document.body.classList.contains('high-voltage') ? '#00d4ff' : '#b8860b';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+    }
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    for(let i=0; i<100; i++) particles.push(new Particle());
+    animate();
+    document.addEventListener('mousemove', (e) => {
+        if (Math.random() > 0.85) {
+            const spark = document.createElement('div');
+            spark.className = 'spark';
+            spark.style.left = e.pageX + 'px';
+            spark.style.top = e.pageY + 'px';
+            spark.style.background = document.body.classList.contains('high-voltage') ? '#00d4ff' : '#b8860b';
+            document.body.appendChild(spark);
+            
+            const angle = Math.random() * Math.PI * 2;
+            spark.animate([
+                { opacity: 1, transform: `rotate(${angle}rad) translate(0,0)` },
+                { opacity: 0, transform: `rotate(${angle}rad) translate(50px, 50px)` }
+            ], { duration: 800 });
+            setTimeout(() => spark.remove(), 800);
+        }
+    });
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.section').forEach(section => observer.observe(section));
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = document.getElementById('c-name').value.trim();
+            const email = document.getElementById('c-email').value.trim();
+            const message = document.getElementById('c-message').value.trim();
+            const feedback = document.getElementById('contact-msg');
+
+            // تحقق بسيط
+            if (!name || !email || !message) {
+                feedback.style.color = 'var(--danger)';
+                feedback.textContent = 'الرجاء ملء جميع الحقول.';
+                return;
+            }
+            const recipient = 'info@tesla-archive.local';
+            const subject = encodeURIComponent('رسالة من موقع أرشيف تسلا — ' + name);
+            const body = encodeURIComponent('الاسم: ' + name + '\nالبريد: ' + email + '\n\n' + message);
+
+            try {
+                const stored = JSON.parse(localStorage.getItem('contactMessages') || '[]');
+                stored.push({ name, email, message, subject, createdAt: new Date().toISOString() });
+                localStorage.setItem('contactMessages', JSON.stringify(stored));
+
+                feedback.style.color = 'var(--blueprint)';
+                feedback.textContent = 'تم حفظ الرسالة محلياً! شكراً، سنعاود التواصل قريباً.';
+
+                contactForm.reset();
+            } catch (err) {
+                feedback.style.color = 'var(--danger)';
+                feedback.textContent = 'حدث خطأ عند حفظ الرسالة محلياً.';
+                console.error(err);
+            }
+        });
+    }
+    const navContact = document.getElementById('nav-contact-link');
+    const contactPanel = document.getElementById('contact-panel');
+    const contactClose = document.getElementById('contact-close');
+    function openContactPanel() {
+        if (!contactPanel) return;
+        contactPanel.setAttribute('aria-hidden', 'false');
+        const first = contactPanel.querySelector('input, textarea, button');
+        if (first) first.focus();
+    }
+    function closeContactPanel() {
+        if (!contactPanel) return;
+        contactPanel.setAttribute('aria-hidden', 'true');
+    }
+    if (navContact) {
+        navContact.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            const hidden = contactPanel.getAttribute('aria-hidden') === 'true';
+            if (hidden) openContactPanel(); else closeContactPanel();
+        });
+    }
+    if (contactClose) contactClose.addEventListener('click', closeContactPanel);
+    document.addEventListener('click', (ev)=>{
+        if (!contactPanel) return;
+        if (contactPanel.getAttribute('aria-hidden') === 'true') return;
+        const inner = contactPanel.querySelector('.contact-panel-inner');
+        if (inner && !inner.contains(ev.target) && !ev.target.closest('#nav-contact-link')) {
+            closeContactPanel();
+        }
+    });
+</script>
+
+</body>
+</html>
